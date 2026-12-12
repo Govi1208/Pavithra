@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache/
+uploads/
+outputs/*
+!outputs/portrait.png
+!outputs/portrait_animation.mp4

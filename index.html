@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="icon" href="data:,">
+<meta name="theme-color" content="#000000">
+<title>Pavithra - Living ASCII Portrait</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; }
+  body { font: 500 13px/1.2 "Segoe UI", system-ui, -apple-system, sans-serif; color: #f4f4f8;
+         -webkit-user-select: none; user-select: none; }
+
+  /* the portrait owns the whole screen; controls float on top of it */
+  #viewport { position: fixed; inset: 0; overflow: hidden; touch-action: none; cursor: crosshair; }
+  #viewport.pannable { cursor: grab; }
+  #viewport.panning { cursor: grabbing; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%;
+           transform-origin: 0 0; display: block; }
+  #message { position: fixed; inset: 0; margin: auto; height: max-content; max-width: 34em; padding: 20px;
+             text-align: center; color: #bbb; }
+
+  /* ---------- glass dock ---------- */
+  nav { position: fixed; z-index: 3; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); translate: -50% 0;
+        display: flex; align-items: center; gap: 6px; padding: 7px; border-radius: 999px; white-space: nowrap;
+        background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.04));
+        border: 1px solid rgba(255,255,255,.20);
+        box-shadow: 0 12px 40px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.28);
+        -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); }
+  nav[hidden] { display: none; }
+  button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px;
+           padding: 0 17px; border: 1px solid transparent; border-radius: 999px; background: transparent;
+           color: inherit; font: inherit; letter-spacing: .03em; cursor: pointer;
+           transition: background .2s, border-color .2s, transform .12s, box-shadow .2s; }
+  button svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8;
+               stroke-linecap: round; stroke-linejoin: round; }
+  button:hover { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.22); }
+  button:active { transform: scale(.94); }
+  button:focus-visible { outline: 2px solid #ffd76a; outline-offset: 2px; }
+  button[aria-pressed="true"] { color: #2a1800; border-color: rgba(255,240,190,.9);
+           background: linear-gradient(160deg, rgba(255,232,150,.96), rgba(255,170,40,.88));
+           box-shadow: 0 4px 18px rgba(255,170,40,.42), inset 0 1px 0 rgba(255,255,255,.7); }
+  button.icon { width: 42px; padding: 0; }
+  #zoom-reset { min-width: 62px; padding: 0 8px; font-variant-numeric: tabular-nums; }
+  .divider { width: 1px; height: 24px; background: rgba(255,255,255,.2); margin: 0 3px; }
+
+  @media (max-width: 640px) {
+    nav { width: calc(100% - 20px); max-width: 440px; justify-content: space-between; gap: 2px; padding: 6px;
+          border-radius: 26px; }
+    button { flex-direction: column; gap: 3px; min-height: 48px; padding: 4px 6px; border-radius: 18px;
+             font-size: 10px; flex: 1 1 0; }
+    button.icon { width: auto; flex: 0 0 38px; }
+    #zoom-reset { min-width: 0; flex: 0 0 44px; font-size: 11px; }
+    #typography { flex-grow: 1.4; }
+    .divider { margin: 0; }
+  }
+  /* narrow phones: four named buttons need the room taken by the zoom percentage */
+  @media (max-width: 370px) {
+    nav .divider, #zoom-reset { display: none; }
+    button { font-size: 9px; padding: 4px 1px; letter-spacing: 0; }
+    button.icon { flex-basis: 30px; }
+  }
+  @media (max-height: 460px) {
+    nav { bottom: 6px; padding: 4px; }
+    button { min-height: 34px; }
+  }
+
+  /* phones, upright or sideways: the bar is part of the page and the portrait sits on it */
+  @media (max-width: 640px), (max-height: 500px) {
+    nav { left: 0; bottom: 0; translate: none; width: 100%; max-width: none; justify-content: center;
+          border-radius: 20px 20px 0 0; border-width: 1px 0 0;
+          padding: 6px 8px max(6px, env(safe-area-inset-bottom)); }
+  }
+
+  /* ---------- touch sparkles ---------- */
+  #sparks { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  .burst { position: absolute; width: 0; height: 0; }
+  .ripple { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%;
+            background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.34), rgba(255,255,255,.07) 48%,
+                        rgba(255,196,70,.12));
+            border: 1px solid rgba(255,255,255,.45);
+            box-shadow: inset 0 1px 7px rgba(255,255,255,.28), 0 0 14px rgba(255,180,40,.28);
+            -webkit-backdrop-filter: blur(5px) saturate(160%); backdrop-filter: blur(5px) saturate(160%);
+            animation: ripple .9s cubic-bezier(.2,.7,.3,1) forwards; }
+  .star { position: absolute; translate: -50% -50%; overflow: visible; opacity: 0;
+          filter: drop-shadow(0 0 4px rgba(255,190,40,.85)) drop-shadow(0 0 9px rgba(255,140,0,.45));
+          animation: twinkle 1s cubic-bezier(.2,.8,.3,1) forwards; }
+  @keyframes ripple { from { opacity: 1; transform: scale(.25); } to { opacity: 0; transform: scale(1.25); } }
+  @keyframes twinkle {
+    0%   { opacity: 0; transform: scale(.1) rotate(-35deg); }
+    30%  { opacity: 1; transform: scale(1.18) rotate(4deg); }
+    60%  { opacity: 1; transform: scale(.94) rotate(0deg); }
+    100% { opacity: 0; transform: scale(.35) rotate(18deg) translateY(-8px); }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <radialGradient id="gold" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffbd0"/><stop offset="22%" stop-color="#ffee2e"/>
+      <stop offset="55%" stop-color="#ffc400" stop-opacity=".95"/>
+      <stop offset="100%" stop-color="#ee7a00" stop-opacity=".9"/>
+    </radialGradient>
+    <path id="spark" d="M40 0C44 30 55 45 80 50C55 55 44 70 40 100C36 70 25 55 0 50C25 45 36 30 40 0Z"/>
+  </defs>
+</svg>
+
+<div id="viewport">
+  <canvas id="stage" aria-label="Animated character portrait of Pavithra"></canvas>
+</div>
+<div id="sparks" aria-hidden="true"></div>
+<p id="message" hidden></p>
+
+<nav id="controls" aria-label="Portrait controls" hidden>
+  <button id="replay">
+    <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Replay
+  </button>
+  <button id="color" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><path d="M12 3s6.5 6.6 6.5 11.3a6.5 6.5 0 0 1-13 0C5.500 9.6 12 3 12 3z"/></svg>Color
+  </button>
+  <button id="typography" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg>Typography
+  </button>
+  <button id="binary" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><path d="M7.5 6c4 0 4 12 0 12s-4-12 0-12zM15 8.5L17.5 6v12"/></svg>Binary
+  </button>
+  <span class="divider"></span>
+  <button id="zoom-out" class="icon" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button id="zoom-reset" title="Reset zoom" aria-label="Reset zoom">100%</button>
+  <button id="zoom-in" class="icon" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+</nav>
+
+<script src="static/js/canvas_renderer.js"></script>
+<script src="portrait-data.js"></script>
+<script>
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const viewport = $("viewport"), canvas = $("stage"), nav = $("controls"), sparks = $("sparks");
+  const fail = (text) => { $("message").textContent = text; $("message").hidden = false; canvas.hidden = true; };
+
+  /* ---------- sparkles ---------- */
+  const SVG = "http://www.w3.org/2000/svg";
+  // one large star and two small ones: dx, dy, height, delay
+  const CLUSTER = [[5, -1, 30, 0], [-11, -12, 16, 90], [-6, 12, 17, 160]];
+  function sparkle(x, y) {
+    const burst = document.createElement("div");
+    burst.className = "burst";
+    burst.style.left = x + "px";
+    burst.style.top = y + "px";
+    const ripple = document.createElement("div");
+    ripple.className = "ripple";
+    burst.append(ripple);
+    for (const [dx, dy, size, delay] of CLUSTER) {
+      const star = document.createElementNS(SVG, "svg");
+      star.setAttribute("class", "star");
+      star.setAttribute("viewBox", "0 0 80 100");
+      star.setAttribute("width", size * 0.8);
+      star.setAttribute("height", size);
+      star.style.left = dx + "px";
+      star.style.top = dy + "px";
+      star.style.animationDelay = delay + "ms";
+      const shape = document.createElementNS(SVG, "use");
+      shape.setAttribute("href", "#spark");
+      shape.setAttribute("fill", "url(#gold)");
+      shape.setAttribute("stroke", "rgba(255,255,255,.55)");
+      shape.setAttribute("stroke-width", "1.5");
+      star.append(shape);
+      burst.append(star);
+    }
+    sparks.append(burst);
+    if (sparks.childElementCount > 14) sparks.firstElementChild.remove();
+    setTimeout(() => burst.remove(), 1300);
+  }
+  addEventListener("pointerdown", (e) => sparkle(e.clientX, e.clientY), true);
+
+  /* ---------- zoom and pan ---------- */
+  const MAX_ZOOM = 6;
+  let zoom = 1, panX = 0, panY = 0, shown = null;   // shown: the player, once loaded
+
+  // keep the picture on screen: centred while small, edge to edge once larger
+  function limit(pan, size, start, length) {
+    if (length * zoom <= size) return (size - length * zoom) / 2 - start * zoom;
+    return Math.min(-start * zoom, Math.max(size - (start + length) * zoom, pan));
+  }
+
+  const phone = matchMedia("(max-width: 640px), (max-height: 500px)");
+
+  function apply() {
+    // on phones the picture stops where the button bar starts
+    viewport.style.bottom = phone.matches && !nav.hidden ? nav.offsetHeight + "px" : "";
+    const W = viewport.clientWidth, H = viewport.clientHeight;
+    const fit = Math.min(W / (canvas.width || 1), H / (canvas.height || 1));
+    const w = canvas.width * fit, h = canvas.height * fit;
+    if (zoom <= 1.001) {
+      zoom = 1; panX = panY = 0;
+    } else {
+      panX = limit(panX, W, (W - w) / 2, w);
+      panY = limit(panY, H, H - h, h);
+    }
+    if (shown) shown.fit(w * zoom * (window.devicePixelRatio || 1));
+    canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+    viewport.classList.toggle("pannable", zoom > 1);
+    $("zoom-reset").textContent = Math.round(zoom * 100) + "%";
+  }
+
+  function zoomTo(value, x = viewport.clientWidth / 2, y = viewport.clientHeight / 2) {
+    const next = Math.min(MAX_ZOOM, Math.max(1, value));
+    panX = x - (x - panX) * next / zoom;
+    panY = y - (y - panY) * next / zoom;
+    zoom = next;
+    apply();
+  }
+
+  const fingers = new Map();
+  const gap = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  const middle = () => { const [a, b] = [...fingers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+
+  viewport.addEventListener("pointerdown", (e) => {
+    viewport.setPointerCapture(e.pointerId);
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  });
+  viewport.addEventListener("pointermove", (e) => {
+    const finger = fingers.get(e.pointerId);
+    if (!finger) return;
+    const before = fingers.size === 2 ? { gap: gap(), mid: middle() } : null;
+    const dx = e.clientX - finger.x, dy = e.clientY - finger.y;
+    finger.x = e.clientX;
+    finger.y = e.clientY;
+    if (before) {                       // pinch: zoom around the fingers and follow them
+      const mid = middle();
+      panX += mid.x - before.mid.x;
+      panY += mid.y - before.mid.y;
+      zoomTo(zoom * gap() / Math.max(before.gap, 1), mid.x, mid.y);
+    } else if (fingers.size === 1 && zoom > 1) {
+      viewport.classList.add("panning");
+      panX += dx;
+      panY += dy;
+      apply();
+    }
+  });
+  const release = (e) => { fingers.delete(e.pointerId); viewport.classList.remove("panning"); };
+  viewport.addEventListener("pointerup", release);
+  viewport.addEventListener("pointercancel", release);
+  viewport.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    zoomTo(zoom * Math.exp(-e.deltaY * 0.0016), e.clientX, e.clientY);
+  }, { passive: false });
+  addEventListener("resize", apply);
+
+  $("zoom-in").onclick = () => zoomTo(zoom * 1.35);
+  $("zoom-out").onclick = () => zoomTo(zoom / 1.35);
+  $("zoom-reset").onclick = () => zoomTo(1);
+
+  /* ---------- portrait ---------- */
+  if (!window.PORTRAIT_DATA) {
+    return fail("portrait-data.js is missing. Create it with: python build_standalone.py");
+  }
+  const player = new Portrait.PortraitPlayer(canvas);
+  try {
+    player.load(await Portrait.decodeEmbedded(window.PORTRAIT_DATA));
+  } catch (error) {
+    return fail("Could not open the portrait: " + error.message);
+  }
+  nav.hidden = false;
+  shown = player;
+  apply();
+  player.start();
+
+  $("replay").onclick = () => player.start();
+  $("color").onclick = () => {
+    $("color").setAttribute("aria-pressed", !player.color);
+    player.setStyle("color", !player.color);
+  };
+  // the name and the 0/1 digits share one layer: turning one on turns the other off
+  const letters = (mode) => {
+    const next = player.typography === mode ? false : mode;
+    player.setStyle("typography", next);
+    $("typography").setAttribute("aria-pressed", next === true);
+    $("binary").setAttribute("aria-pressed", next === "binary");
+  };
+  $("typography").onclick = () => letters(true);
+  $("binary").onclick = () => letters("binary");
+  addEventListener("keydown", (e) => {
+    const action = { r: "replay", c: "color", t: "typography", b: "binary", "+": "zoom-in", "=": "zoom-in",
+                     "-": "zoom-out", 0: "zoom-reset" }[e.key];
+    if (action && !e.ctrlKey && !e.metaKey) $(action).click();
+  });
+})();
+</script>
+</body>
+</html>
