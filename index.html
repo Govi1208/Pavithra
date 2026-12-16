@@ -85,59 +85,63 @@
 
   /* ---------- opening screen and music ---------- */
   #intro { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center;
-           justify-content: center; gap: clamp(20px, 5vh, 44px); padding: 24px; text-align: center; outline: none;
-           background: radial-gradient(ellipse 75% 46% at 50% 36%, rgba(255,170,40,.14), rgba(0,0,0,0) 70%), #000;
+           justify-content: center; gap: clamp(22px, 5.5vh, 48px); padding: 24px; text-align: center; outline: none;
+           background: radial-gradient(ellipse 80% 55% at 50% 30%, #4b1626 0%, #240a14 52%, #0c0408 100%);
            transition: opacity .9s, visibility .9s; }
   #intro.tap { cursor: pointer; }
   #intro[hidden], #music[hidden] { display: none; }
   #intro.gone { opacity: 0; visibility: hidden; }
-  #intro .head { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 15px; }
-  #intro .lock { width: 24px; height: 24px; fill: none; stroke: #ffd98a; stroke-width: 1.6; stroke-linecap: round;
-                 stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(255,170,40,.6)); opacity: .9; }
-  #intro h1 { margin: 0; font: italic 400 clamp(36px, 9vw, 66px)/1.2 Georgia, "Times New Roman", serif;
-              color: #ffe7b0; text-shadow: 0 0 26px rgba(255,170,40,.45); }
-  #intro .heart { display: inline-block; animation: beat 1.9s ease-in-out infinite; }
-  #hint { margin: 0; min-height: 1.3em; font-size: 12px; letter-spacing: .34em; text-transform: uppercase;
-          color: #a5a5b0; transition: color .3s; }
+  #intro .head { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #intro .orn { display: flex; align-items: center; gap: 14px; color: #f4a3b6; font-size: 15px; }
+  #intro .orn::before, #intro .orn::after { content: ""; width: clamp(34px, 12vw, 64px); height: 1px;
+        background: linear-gradient(90deg, rgba(244,163,182,0), rgba(244,163,182,.7)); }
+  #intro .orn::after { transform: scaleX(-1); }
+  #intro .orn span { display: inline-block; animation: beat 1.9s ease-in-out infinite; }
+  #intro h1 { margin: 0; font: italic 400 clamp(40px, 11vw, 74px)/1.15 Georgia, "Times New Roman", serif;
+              color: #fde6e2; text-shadow: 0 0 34px rgba(255,140,165,.38); letter-spacing: .01em; }
+  #intro .sub { margin: 0; font: italic 400 clamp(15px, 4vw, 19px)/1.3 Georgia, "Times New Roman", serif; color: #e9b3bf; }
+  #hint { margin: 10px 0 0; min-height: 1.3em; font-size: 11px; letter-spacing: .36em; text-transform: uppercase;
+          color: #c98d9c; transition: color .3s; }
   #intro.tap #hint { animation: breathe 2.2s ease-in-out infinite; }
-  #hint.bad { color: #ff9f8f; }
-  #hint.good { color: #ffe7b0; }
-  #dots { display: flex; gap: 20px; margin-top: 6px; }
-  #dots i { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid rgba(255,215,140,.55);
-            transition: background .2s, border-color .2s, box-shadow .2s, transform .2s; }
-  #dots i.on { transform: scale(1.14); border-color: rgba(255,240,190,.95);
-               background: radial-gradient(circle at 35% 30%, #fffbd0, #ffc400 60%, #ee7a00);
-               box-shadow: 0 0 12px rgba(255,170,40,.8); }
+  #hint.bad { color: #ffb4a8; }
+  #hint.good { color: #fde6e2; }
+  #dots { display: flex; gap: 16px; margin-top: 2px; }
+  #dots i { font-style: normal; font-size: 21px; line-height: 1; color: rgba(244,163,182,.22);
+            transition: color .25s, text-shadow .25s, transform .25s; }
+  #dots i.on { color: #ff93ab; transform: scale(1.18); text-shadow: 0 0 14px rgba(255,120,150,.85); }
   #dots.bad { animation: shake .45s; }
-  #dots.bad i { border-color: #ff8f7a; background: rgba(255,110,90,.55); box-shadow: 0 0 10px rgba(255,100,80,.55); }
+  #dots.bad i.on { color: #ffb4a8; text-shadow: 0 0 10px rgba(255,160,140,.6); }
   #pad { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, auto);
-         gap: 14px clamp(12px, 4vw, 20px); }
+         gap: 16px clamp(16px, 5vw, 26px); }
   #pad[hidden], #dots[hidden] { display: none; }
-  .key { width: clamp(58px, 17vw, 72px); height: clamp(58px, 17vw, 72px); min-height: 0; padding: 0;
-         border-radius: 50%; font: 400 26px/1 Georgia, "Times New Roman", serif; color: #fff4dc;
-         background: linear-gradient(160deg, rgba(255,255,255,.15), rgba(255,255,255,.03));
-         border: 1px solid rgba(255,255,255,.2);
-         box-shadow: 0 8px 24px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.28);
-         -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); }
-  .key:active { color: #2a1800; border-color: rgba(255,240,190,.9);
-                background: linear-gradient(160deg, rgba(255,232,150,.96), rgba(255,170,40,.88));
-                box-shadow: 0 4px 18px rgba(255,170,40,.45), inset 0 1px 0 rgba(255,255,255,.7); }
+  .key { width: clamp(58px, 17vw, 70px); height: clamp(58px, 17vw, 70px); min-height: 0; padding: 0;
+         border-radius: 50%; font: 300 25px/1 Georgia, "Times New Roman", serif; color: #fde6e2;
+         background: rgba(255,214,222,.045); border: 1px solid rgba(255,196,208,.34); box-shadow: none;
+         transition: background .2s, color .2s, border-color .2s, transform .12s; }
+  .key:hover { background: rgba(255,214,222,.1); border-color: rgba(255,196,208,.55); }
+  .key:active { color: #4b1626; border-color: transparent; transform: scale(.93);
+                background: linear-gradient(160deg, #ffd3dc, #f28aa5); box-shadow: 0 4px 20px rgba(255,120,150,.45); }
   .key.ghost { visibility: hidden; }
-  .key svg { width: 22px; height: 22px; }
-  .twinkles { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-  .tw { position: absolute; opacity: 0; animation: tw var(--d) ease-in-out var(--delay) infinite;
-        filter: drop-shadow(0 0 4px rgba(255,190,40,.8)); }
-  @keyframes tw { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); }
-                  50% { opacity: .85; transform: scale(1) rotate(22deg); } }
+  .key svg { width: 21px; height: 21px; stroke-width: 1.5; }
+  .petals { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .petal { position: absolute; top: -8%; width: var(--s); height: calc(var(--s) * 1.25); opacity: 0;
+           border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #ffdbe3, #e9708d);
+           filter: blur(.3px); animation: fall var(--d) linear var(--delay) infinite; }
+  @keyframes fall {
+    0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+    8%   { opacity: .7; }
+    50%  { transform: translate3d(var(--x), 55vh, 0) rotate(160deg); }
+    92%  { opacity: .55; }
+    100% { opacity: 0; transform: translate3d(calc(var(--x) * -.4), 112vh, 0) rotate(330deg); } }
   @keyframes shake { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
-  @keyframes beat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.18); } 28% { transform: scale(1); }
-                    42% { transform: scale(1.12); } 56% { transform: scale(1); } }
+  @keyframes beat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.22); } 28% { transform: scale(1); }
+                    42% { transform: scale(1.14); } 56% { transform: scale(1); } }
   @keyframes breathe { 50% { opacity: .35; } }
   @media (max-height: 560px) {
     #intro { flex-direction: row; gap: clamp(28px, 8vw, 70px); }
-    #intro h1 { font-size: clamp(30px, 6vw, 46px); }
+    #intro h1 { font-size: clamp(32px, 6vw, 48px); }
     .key { width: 48px; height: 48px; font-size: 20px; }
-    #pad { gap: 8px 12px; }
+    #pad { gap: 8px 14px; }
   }
   #music { position: fixed; z-index: 3; top: max(12px, env(safe-area-inset-top)); right: 12px; width: 42px;
            height: 42px; min-height: 0; padding: 0; border-radius: 50%; }
@@ -181,12 +185,13 @@
   <canvas id="stage" aria-label="Animated character portrait of Pavithra"></canvas>
 </div>
 <div id="intro" role="dialog" aria-label="Enter the code" tabindex="-1">
-  <div class="twinkles" id="twinkles" aria-hidden="true"></div>
+  <div class="petals" id="petals" aria-hidden="true"></div>
   <div class="head">
-    <svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-    <h1>For Pavithra <span class="heart">&#9829;</span></h1>
+    <div class="orn" aria-hidden="true"><span>&#9829;</span></div>
+    <h1>For Pavithra</h1>
+    <p class="sub">made with all my love</p>
     <p id="hint" aria-live="polite">one moment</p>
-    <div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div id="dots" aria-hidden="true"><i>&#9829;</i><i>&#9829;</i><i>&#9829;</i><i>&#9829;</i></div>
   </div>
   <div id="pad"></div>
 </div>
@@ -375,27 +380,20 @@
     player.start();
   };
 
-  // a few slow gold sparkles behind the lock
-  for (let i = 0; i < 16; i++) {
-    const star = document.createElementNS(SVG, "svg");
-    const size = 8 + Math.random() * 14;
-    star.setAttribute("class", "tw");
-    star.setAttribute("viewBox", "0 0 80 100");
-    star.setAttribute("width", size * 0.8);
-    star.setAttribute("height", size);
-    star.style.left = Math.random() * 100 + "%";
-    star.style.top = Math.random() * 100 + "%";
-    star.style.setProperty("--d", 3 + Math.random() * 4 + "s");
-    star.style.setProperty("--delay", -Math.random() * 6 + "s");
-    const shape = document.createElementNS(SVG, "use");
-    shape.setAttribute("href", "#spark");
-    shape.setAttribute("fill", "url(#gold)");
-    star.append(shape);
-    $("twinkles").append(star);
+  // soft petals drifting down behind the lock
+  for (let i = 0; i < 20; i++) {
+    const petal = document.createElement("span");
+    petal.className = "petal";
+    petal.style.left = Math.random() * 100 + "%";
+    petal.style.setProperty("--s", 9 + Math.random() * 12 + "px");
+    petal.style.setProperty("--d", 9 + Math.random() * 9 + "s");
+    petal.style.setProperty("--delay", -Math.random() * 16 + "s");
+    petal.style.setProperty("--x", (Math.random() - 0.5) * 120 + "px");
+    $("petals").append(petal);
   }
 
   const dots = $("dots"), pad = $("pad"), hint = $("hint");
-  const PROMPT = "enter the secret code";
+  const PROMPT = "enter our secret code";
   let code = "", busy = false;
 
   if (!LOCK) {                       // a studio export carries the picture openly: just tap
