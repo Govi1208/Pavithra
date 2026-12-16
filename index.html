@@ -26,11 +26,14 @@
          -webkit-user-select: none; user-select: none; }
 
   /* the portrait owns the whole screen; controls float on top of it */
-  #viewport { position: fixed; inset: 0; overflow: hidden; touch-action: none; cursor: crosshair; mix-blend-mode: screen; }
+  #viewport { position: fixed; overflow: hidden; touch-action: none; cursor: crosshair; border-radius: 26px;
+              background: radial-gradient(ellipse 90% 70% at 50% 25%, rgba(120,30,70,.55), rgba(24,6,16,.78) 70%), #14040d;
+              box-shadow: 0 0 0 1px rgba(255,170,200,.34), 0 0 34px rgba(255,110,160,.22), 0 24px 60px rgba(10,0,6,.65),
+                          inset 0 1px 0 rgba(255,225,236,.22); }
   #viewport.pannable { cursor: grab; }
   #viewport.panning { cursor: grabbing; }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%;
-           transform-origin: 0 0; display: block; }
+           transform-origin: 0 0; display: block; mix-blend-mode: screen; }
   #message { position: fixed; inset: 0; margin: auto; height: max-content; max-width: 34em; padding: 20px;
              text-align: center; color: #bbb; }
 
@@ -117,7 +120,8 @@
   #codein { position: fixed; left: 50%; bottom: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0;
             font-size: 16px; caret-color: transparent; }
   .petals { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; perspective: 700px; }
-  #bgpetals { position: fixed; }
+  #bgpetals { position: fixed; z-index: 2; opacity: 0; transition: opacity 1.6s; }
+  body.open #bgpetals { opacity: 1; }
   .petal { position: absolute; top: 0; left: 0; opacity: 0; will-change: transform, opacity;
            animation: breeze var(--d) linear var(--delay) infinite; }
   .petal svg { display: block; overflow: visible; filter: drop-shadow(0 2px 5px rgba(40,4,20,.35));
@@ -301,8 +305,16 @@
   const phone = matchMedia("(max-width: 640px), (max-height: 500px)");
 
   function apply() {
-    // on phones the picture stops where the button bar starts
-    viewport.style.bottom = phone.matches && !nav.hidden ? nav.offsetHeight + "px" : "";
+    // the picture sits in a framed card, as large as fits between the top button and the bar
+    const gap = phone.matches ? 14 : 22, top = 62;
+    const barH = nav.hidden ? 0 : phone.matches ? nav.offsetHeight : 84;
+    const availW = Math.min(innerWidth - 2 * gap, 760), availH = innerHeight - top - barH - gap;
+    const ratio = (canvas.width || 1) / (canvas.height || 1);
+    const cw = Math.max(120, Math.min(availW, availH * ratio)), ch = cw / ratio;
+    viewport.style.width = cw + "px";
+    viewport.style.height = ch + "px";
+    viewport.style.left = (innerWidth - cw) / 2 + "px";
+    viewport.style.top = top + Math.max(0, (availH - ch) / 2) + "px";
     const W = viewport.clientWidth, H = viewport.clientHeight;
     const fit = Math.min(W / (canvas.width || 1), H / (canvas.height || 1));
     const w = canvas.width * fit, h = canvas.height * fit;
@@ -342,10 +354,10 @@
     finger.x = e.clientX;
     finger.y = e.clientY;
     if (before) {                       // pinch: zoom around the fingers and follow them
-      const mid = middle();
+      const mid = middle(), box = viewport.getBoundingClientRect();
       panX += mid.x - before.mid.x;
       panY += mid.y - before.mid.y;
-      zoomTo(zoom * gap() / Math.max(before.gap, 1), mid.x, mid.y);
+      zoomTo(zoom * gap() / Math.max(before.gap, 1), mid.x - box.left, mid.y - box.top);
     } else if (fingers.size === 1 && zoom > 1) {
       viewport.classList.add("panning");
       panX += dx;
@@ -358,7 +370,8 @@
   viewport.addEventListener("pointercancel", release);
   viewport.addEventListener("wheel", (e) => {
     e.preventDefault();
-    zoomTo(zoom * Math.exp(-e.deltaY * 0.0016), e.clientX, e.clientY);
+    const box = viewport.getBoundingClientRect();
+    zoomTo(zoom * Math.exp(-e.deltaY * 0.0016), e.clientX - box.left, e.clientY - box.top);
   }, { passive: false });
   addEventListener("resize", apply);
 
@@ -393,6 +406,7 @@
   const open = () => {
     if (opened) return;
     opened = true;
+    document.body.classList.add("open");
     intro.classList.add("gone");
     nav.hidden = music.hidden = false;
     apply();
