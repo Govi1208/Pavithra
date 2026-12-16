@@ -114,17 +114,25 @@
   #dots.bad i.on { color: #ffb4a8; text-shadow: 0 0 10px rgba(255,160,140,.6); }
   #codein { position: fixed; left: 50%; bottom: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0;
             font-size: 16px; caret-color: transparent; }
-  .petals { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .petals { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; perspective: 700px; }
   #bgpetals { position: fixed; }
-  .petal { position: absolute; top: -8%; width: var(--s); height: calc(var(--s) * 1.25); opacity: 0;
-           border-radius: 80% 0 80% 0; background: linear-gradient(135deg, #e1efff, #5b9bf0);
-           filter: blur(.3px); animation: fall var(--d) linear var(--delay) infinite; }
-  @keyframes fall {
-    0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
-    8%   { opacity: .7; }
-    50%  { transform: translate3d(var(--x), 55vh, 0) rotate(160deg); }
-    92%  { opacity: .55; }
-    100% { opacity: 0; transform: translate3d(calc(var(--x) * -.4), 112vh, 0) rotate(330deg); } }
+  .petal { position: absolute; top: 0; left: 0; opacity: 0; will-change: transform, opacity;
+           animation: breeze var(--d) linear var(--delay) infinite; }
+  .petal svg { display: block; overflow: visible; filter: drop-shadow(0 2px 5px rgba(5,12,40,.35));
+               animation: flutter var(--fd) ease-in-out var(--fdelay) infinite alternate; }
+  .petal.far svg { filter: blur(1.6px); }
+  @keyframes breeze {
+    0%   { opacity: 0; transform: translate3d(0, -12vh, 0); animation-timing-function: ease-in-out; }
+    8%   { opacity: .95; }
+    25%  { transform: translate3d(var(--x1), 22vh, 0); animation-timing-function: ease-in-out; }
+    50%  { transform: translate3d(var(--x2), 52vh, 0); animation-timing-function: ease-in-out; }
+    75%  { transform: translate3d(var(--x3), 82vh, 0); animation-timing-function: ease-in-out; }
+    92%  { opacity: .9; }
+    100% { opacity: 0; transform: translate3d(var(--x4), 114vh, 0); } }
+  @keyframes flutter {
+    0%   { transform: rotate(var(--r)) rotateX(0deg) rotateY(0deg); }
+    50%  { transform: rotate(calc(var(--r) + 55deg)) rotateX(38deg) rotateY(46deg); }
+    100% { transform: rotate(calc(var(--r) - 35deg)) rotateX(-30deg) rotateY(-42deg); } }
   @keyframes shake { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
   @keyframes beat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.22); } 28% { transform: scale(1); }
                     42% { transform: scale(1.14); } 56% { transform: scale(1); } }
@@ -167,6 +175,24 @@
       <stop offset="55%" stop-color="#7db8ff" stop-opacity=".95"/>
       <stop offset="100%" stop-color="#3d7be0" stop-opacity=".9"/>
     </radialGradient>
+    <linearGradient id="petalFill" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#fff0f4"/><stop offset="45%" stop-color="#ffc9d6"/><stop offset="100%" stop-color="#f48fab"/>
+    </linearGradient>
+    <symbol id="pa" viewBox="0 0 100 100">
+      <path d="M52 95C24 77 5 51 13 28C20 9 42 7 50 26C57 11 79 11 87 30C95 52 77 75 52 95Z" fill="url(#petalFill)" stroke="#fff" stroke-opacity=".85" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M52 90C46 66 48 46 50 28" fill="none" stroke="#e9708f" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="33" cy="30" rx="12" ry="7" transform="rotate(-35 33 30)" fill="#fff" fill-opacity=".45"/>
+    </symbol>
+    <symbol id="pb" viewBox="0 0 100 100">
+      <path d="M50 97C25 73 17 41 30 21C38 9 48 15 50 25C53 14 65 6 73 21C85 41 75 73 50 97Z" fill="url(#petalFill)" stroke="#fff" stroke-opacity=".85" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M50 90C48 68 50 48 51 30" fill="none" stroke="#e9708f" stroke-opacity=".32" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="38" cy="34" rx="9" ry="14" transform="rotate(12 38 34)" fill="#fff" fill-opacity=".4"/>
+    </symbol>
+    <symbol id="pc" viewBox="0 0 100 100">
+      <path d="M8 52C12 24 44 10 72 21C93 30 98 54 84 69C65 90 32 88 8 52Z" fill="url(#petalFill)" stroke="#fff" stroke-opacity=".85" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M14 52C38 50 60 54 80 62" fill="none" stroke="#e9708f" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="50" cy="32" rx="20" ry="7" transform="rotate(-12 50 32)" fill="#fff" fill-opacity=".42"/>
+    </symbol>
     <path id="spark" d="M40 0C44 30 55 45 80 50C55 55 44 70 40 100C36 70 25 55 0 50C25 45 36 30 40 0Z"/>
   </defs>
 </svg>
@@ -371,19 +397,36 @@
     player.start();
   };
 
-  // soft petals drifting down, on the lock screen and behind the portrait
-  for (const box of [$("petals"), $("bgpetals")]) {
-    for (let i = 0; i < 20; i++) {
+  // petals floating down on a breeze, on the lock screen and behind the portrait
+  const rnd = (lo, hi) => lo + Math.random() * (hi - lo);
+  function floatPetals(box) {
+    const count = Math.max(7, Math.min(15, Math.round(innerWidth / 75)));
+    const turn = [...Array(count).keys()].sort(() => Math.random() - 0.5);   // who falls when
+    for (let i = 0; i < count; i++) {
+      const far = Math.random() < 0.3, size = far ? rnd(16, 28) : rnd(32, 54), dur = rnd(18, 28);
       const petal = document.createElement("span");
-      petal.className = "petal";
-      petal.style.left = Math.random() * 100 + "%";
-      petal.style.setProperty("--s", 9 + Math.random() * 12 + "px");
-      petal.style.setProperty("--d", 9 + Math.random() * 9 + "s");
-      petal.style.setProperty("--delay", -Math.random() * 16 + "s");
-      petal.style.setProperty("--x", (Math.random() - 0.5) * 120 + "px");
+      petal.className = "petal" + (far ? " far" : "");
+      petal.style.left = ((i + rnd(0.1, 0.9)) / count) * 100 - 6 + "%";
+      petal.style.setProperty("--d", dur + "s");
+      petal.style.setProperty("--delay", -((turn[i] + Math.random() * 0.35) / count) * dur + "s");
+      [1, 2, 3, 4].forEach((k) => petal.style.setProperty("--x" + k, k * 30 + (k % 2 ? 1 : -1) * rnd(25, 55) + "px"));
+      const art = document.createElementNS(SVG, "svg");
+      art.setAttribute("viewBox", "0 0 100 100");
+      art.setAttribute("width", size);
+      art.setAttribute("height", size);
+      art.style.opacity = far ? 0.55 : 1;
+      art.style.setProperty("--r", rnd(-60, 60) + "deg");
+      art.style.setProperty("--fd", rnd(3.6, 6.8) + "s");
+      art.style.setProperty("--fdelay", -rnd(0, 6) + "s");
+      const shape = document.createElementNS(SVG, "use");
+      shape.setAttribute("href", "#" + ["pa", "pb", "pc"][Math.floor(Math.random() * 3)]);
+      art.append(shape);
+      petal.append(art);
       box.append(petal);
     }
   }
+  floatPetals($("petals"));
+  floatPetals($("bgpetals"));
 
   const dots = $("dots"), field = $("codein"), hint = $("hint");
   const PROMPT = matchMedia("(pointer: coarse)").matches ? "tap, then type our code" : "type our secret code";
