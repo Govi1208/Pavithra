@@ -85,7 +85,7 @@
   /* phones, upright or sideways: the bar is part of the page and the portrait sits on it */
   @media (max-width: 640px), (max-height: 500px) {
     nav { left: 0; bottom: 0; translate: none; width: 100%; max-width: none; justify-content: center;
-          border-radius: 20px 20px 0 0; border-width: 1px 0 0;
+          border-radius: 0; border-width: 1px 0 0;
           padding: 6px 8px max(6px, env(safe-area-inset-bottom)); }
   }
 
@@ -314,7 +314,8 @@
     viewport.style.width = cw + "px";
     viewport.style.height = ch + "px";
     viewport.style.left = (innerWidth - cw) / 2 + "px";
-    viewport.style.top = top + Math.max(0, (availH - ch) / 2) + "px";
+    // centred between the top of the screen and the bar (never under the music button)
+    viewport.style.top = Math.max(top, (innerHeight - barH - ch) / 2) + "px";
     const W = viewport.clientWidth, H = viewport.clientHeight;
     const fit = Math.min(W / (canvas.width || 1), H / (canvas.height || 1));
     const w = canvas.width * fit, h = canvas.height * fit;
