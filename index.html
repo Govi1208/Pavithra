@@ -402,10 +402,10 @@
   // petals floating down on a breeze, on the lock screen and behind the portrait
   const rnd = (lo, hi) => lo + Math.random() * (hi - lo);
   function floatPetals(box) {
-    const count = Math.max(7, Math.min(15, Math.round(innerWidth / 75)));
+    const count = Math.max(13, Math.min(28, Math.round(innerWidth / 36)));
     const turn = [...Array(count).keys()].sort(() => Math.random() - 0.5);   // who falls when
     for (let i = 0; i < count; i++) {
-      const far = Math.random() < 0.3, size = far ? rnd(16, 28) : rnd(32, 54), dur = rnd(18, 28);
+      const far = Math.random() < 0.3, size = far ? rnd(10, 17) : rnd(18, 30), dur = rnd(18, 28);
       const petal = document.createElement("span");
       petal.className = "petal" + (far ? " far" : "");
       petal.style.left = ((i + rnd(0.1, 0.9)) / count) * 100 - 6 + "%";
