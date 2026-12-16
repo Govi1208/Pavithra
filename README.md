@@ -14,8 +14,16 @@ Double-click `index.html`. It needs no server or internet connection.
 | Back to 100% | Click the percentage, `0` | Tap the percentage |
 | Sparkles | Click anywhere | Tap anywhere |
 
-**To put it online**, upload these three, keeping the folder layout:
-`index.html`, `portrait-data.js`, `static/js/canvas_renderer.js`.
+**The page is locked.** It asks for a 4-digit code, and the picture only opens with the right one.
+The picture data is encrypted in `portrait-data.locked.js`; the code is not written anywhere in the project.
+
+**To put it online**, upload these four, keeping the folder layout:
+`index.html`, `portrait-data.locked.js`, `static/js/canvas_renderer.js`, `static/js/music.js`.
+Keep `portrait-data.js` (the unlocked picture), the photo and `outputs/` on your own computer only.
+
+To change the code, or after rebuilding the picture, run:
+
+    .venv\Scripts\python.exe lock_data.py NEWCODE
 
 ## Studio (change the photo or settings, export files)
 
