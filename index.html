@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no, interactive-widget=resizes-content">
 <link rel="icon" href="data:,">
 <meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex, nofollow">
@@ -105,7 +105,7 @@
         background: linear-gradient(90deg, rgba(232,200,140,0), rgba(232,200,140,.7)); }
   #intro .orn::after { transform: scaleX(-1); }
   #intro .orn span { display: inline-block; animation: beat 1.9s ease-in-out infinite; }
-  #intro h1 { margin: 0; font: normal 400 clamp(40px, 11vw, 74px)/1.15 "Playfair Display", Georgia, "Times New Roman", serif;
+  #intro h1 { margin: 0; font: normal 400 clamp(32px, 9vw, 42px)/1.15 "Playfair Display", Georgia, "Times New Roman", serif;
               color: #fbf6ea; text-shadow: 0 0 34px rgba(230,190,120,.38); letter-spacing: .01em; }
   #intro .sub { margin: 0; font: italic 400 clamp(15px, 4vw, 19px)/1.3 "Playfair Display", Georgia, "Times New Roman", serif; color: #d8c7a0; }
   #hint { margin: 10px 0 0; min-height: 1.3em; font-size: 11px; letter-spacing: .36em; text-transform: uppercase;
@@ -113,23 +113,27 @@
   #intro.tap #hint { animation: breathe 2.2s ease-in-out infinite; }
   #hint.bad { color: #ffb4a8; }
   #hint.good { color: #fbf6ea; }
-  #dots { display: flex; gap: 22px; margin-top: 8px; }
-  #dots i { font-style: normal; font-size: 30px; line-height: 1; color: rgba(232,200,140,.22);
-            transition: color .25s, text-shadow .25s, transform .25s; }
-  #dots i.on { color: #e8c27a; transform: scale(1.18); text-shadow: 0 0 14px rgba(232,180,90,.8); }
-  #dots.bad { animation: shake .45s; }
-  #dots.bad i.on { color: #ffb4a8; text-shadow: 0 0 10px rgba(255,160,140,.6); }
-  /* on-screen number pad, so the code can simply be tapped */
-  #pad { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 68px); gap: clamp(8px, 1.6vh, 14px) 20px; }
-  #pad[hidden] { display: none; }
-  #pad button { width: 68px; height: clamp(48px, 8.4vh, 68px); min-height: 0; padding: 0; flex: none; border-radius: 999px;
-                font-size: 24px; color: #fbf6ea; background: rgba(232,205,150,.1); border-color: rgba(232,205,150,.34);
-                touch-action: manipulation; }
-  #pad button:active { background: rgba(232,205,150,.34); }
-  #pad button[data-key="0"] { grid-column: 2; }
-  #pad button[data-key="back"] { font-size: 20px; background: transparent; border-color: transparent; }
-  #intro.padded { gap: clamp(14px, 3.5vh, 36px); }
-  @media (max-height: 420px) { #pad { grid-template-columns: repeat(3, 60px); gap: 6px 14px; } #pad button { width: 60px; height: 17vh; font-size: 20px; } }
+  /* password card */
+  #card { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 12px;
+          width: min(350px, 100%); margin-top: 30px; padding: 54px 26px 20px; border-radius: 30px;
+          background: linear-gradient(160deg, rgba(255,255,255,.13), rgba(20,34,64,.55)); border: 1px solid rgba(232,205,150,.35);
+          box-shadow: 0 24px 60px rgba(2,4,12,.6), inset 0 1px 0 rgba(250,238,205,.25);
+          -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); }
+  #badge { position: absolute; top: -40px; left: 50%; translate: -50% 0; display: grid; place-items: center; width: 80px; height: 80px;
+           border-radius: 50%; font-size: 38px; color: #7a2b46; background: linear-gradient(135deg, #fbecc4, #d9ac5e);
+           box-shadow: 0 0 0 8px rgba(232,205,150,.18), 0 10px 30px rgba(232,180,90,.45); }
+  #badge span { animation: beat 1.9s ease-in-out infinite; }
+  #lockform { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+  #lockform[hidden] { display: none; }
+  #lockform input, #lockform button { width: 100%; height: 50px; min-height: 0; flex: none; border-radius: 25px; font: inherit; font-size: 17px; text-align: center; }
+  #lockform input { color: #fbf6ea; background: rgba(255,255,255,.1); border: 1px solid rgba(232,205,150,.4); outline: none;
+                    -webkit-user-select: text; user-select: text; }
+  #lockform input::placeholder { color: rgba(251,246,234,.6); }
+  #lockform input:focus { border-color: #e8c27a; box-shadow: 0 0 0 4px rgba(232,194,122,.25); }
+  #lockform button { color: #2a1a10; border: 0; font-weight: 700; background: linear-gradient(135deg, #fbecc4, #d9ac5e);
+                     box-shadow: 0 8px 22px rgba(217,172,94,.4); }
+  #lockform.bad { animation: shake .45s; }
+  #lockform.bad input { border-color: #ffb4a8; }
 
   .petals { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; perspective: 700px; }
   #bgpetals { position: fixed; z-index: 2; opacity: 0; transition: opacity 1.6s; }
@@ -156,8 +160,12 @@
                     42% { transform: scale(1.14); } 56% { transform: scale(1); } }
   @keyframes breathe { 50% { opacity: .35; } }
   @media (max-height: 560px) {
-    #intro { flex-direction: row; gap: clamp(28px, 8vw, 70px); }
-    #intro h1 { font-size: clamp(32px, 6vw, 48px); }
+    #card { gap: 6px; margin-top: 22px; padding: 30px 22px 10px; }
+    #badge { top: -24px; width: 48px; height: 48px; font-size: 24px; }
+    #intro h1 { font-size: 28px; }
+    #intro .sub { display: none; }
+    #lockform { gap: 8px; }
+    #lockform input, #lockform button { height: 40px; }
   }
   #music { position: fixed; z-index: 3; top: max(12px, env(safe-area-inset-top)); right: 12px; width: 42px;
            height: 42px; min-height: 0; padding: 0; border-radius: 50%; }
@@ -221,18 +229,15 @@
 </div>
 <div id="intro" role="dialog" aria-label="Enter the code" tabindex="-1">
   <div class="petals" id="petals" aria-hidden="true"></div>
-  <div class="head">
-    <div class="orn" aria-hidden="true"><span>&#9829;</span></div>
+  <div id="card">
+    <div id="badge" aria-hidden="true"><span>&#9829;</span></div>
     <h1>For Pavithra</h1>
     <p class="sub">made with all my love</p>
+    <form id="lockform" autocomplete="off" hidden>
+      <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="Our secret code" aria-label="Code">
+      <button type="submit">Unlock portrait</button>
+    </form>
     <p id="hint" aria-live="polite">one moment</p>
-    <div id="dots" aria-hidden="true"><i>&#9829;</i><i>&#9829;</i><i>&#9829;</i><i>&#9829;</i></div>
-  </div>
-  <div id="pad" role="group" aria-label="Number pad" hidden>
-    <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
-    <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
-    <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
-    <button type="button" data-key="0">0</button><button type="button" data-key="back" aria-label="Delete">&#9003;</button>
   </div>
 </div>
 <button id="music" aria-label="Music" title="Music" aria-pressed="false" hidden>
@@ -462,19 +467,18 @@
   floatPetals($("petals"));
   floatPetals($("bgpetals"));
 
-  const dots = $("dots"), hint = $("hint");
+  const form = $("lockform"), field = $("pin"), hint = $("hint");
   const PROMPT = "enter our secret code";
-  let code = "", busy = false;
+  let busy = false;
 
   if (!LOCK) {                       // a studio export carries the picture openly: just tap
-    dots.hidden = true;
     try { await prepare(window.PORTRAIT_DATA); } catch (error) { return fail("Could not open the portrait: " + error.message); }
     hint.textContent = "tap to open";
     intro.classList.add("tap");
     intro.onclick = () => { sound(true); open(); };
   } else {
     hint.textContent = PROMPT;
-    const paint = () => [...dots.children].forEach((d, i) => d.classList.toggle("on", i < code.length));
+    form.hidden = false;
     const b64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
     async function decrypt(pin) {
       const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
@@ -493,42 +497,30 @@
       const text = await decrypt(pin);
       if (!text) {
         sound(false);
-        dots.classList.add("bad");
+        form.classList.add("bad");
         hint.classList.add("bad");
         hint.textContent = "not quite, try again";
         setTimeout(() => {
-          dots.classList.remove("bad");
+          form.classList.remove("bad");
           hint.classList.remove("bad");
           hint.textContent = PROMPT;
-          code = "";
-          paint();
+          field.value = "";
           busy = false;
         }, 900);
         return;
       }
       try { await prepare(text); } catch (error) { return fail("Could not open the portrait: " + error.message); }
+      field.blur();                   // closes the phone keyboard
       hint.classList.add("good");
       hint.textContent = "welcome \u2665";
       setTimeout(open, 500);
     }
-    // there is no text box on purpose: a phone would open its own keyboard over the number pad
-    const press = (key) => {
+    field.addEventListener("input", () => { field.value = field.value.replace(/\D/g, "").slice(0, 4); });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
       if (busy || opened) return;
-      code = key === "back" ? code.slice(0, -1) : (code + key).slice(0, 4);
-      paint();
-      if (code.length === 4) enter(code);
-    };
-    const pad = $("pad");
-    pad.hidden = false;
-    intro.classList.add("padded");
-    pad.addEventListener("click", (e) => {
-      const key = e.target.closest("button")?.dataset.key;
-      if (key) press(key);
-    });
-    addEventListener("keydown", (e) => {          // a computer keyboard works too
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (/^[0-9]$/.test(e.key)) press(e.key);
-      else if (e.key === "Backspace") press("back");
+      if (field.value.length < 4) { hint.textContent = "the code has 4 numbers"; field.focus(); return; }
+      enter(field.value);
     });
   }
   setTimeout(() => Music.prepare(), 60);
@@ -555,6 +547,7 @@
   $("typography").onclick = () => letters(true);
   $("binary").onclick = () => letters("binary");
   addEventListener("keydown", (e) => {
+    if (!opened) return;
     const action = { r: "replay", c: "color", t: "typography", b: "binary", "+": "zoom-in", "=": "zoom-in",
                      "-": "zoom-out", 0: "zoom-reset" }[e.key];
     if (opened && action && !e.ctrlKey && !e.metaKey) $(action).click();
